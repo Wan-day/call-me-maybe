@@ -225,3 +225,31 @@ def test_model_does_not_import_the_sdk() -> None:
 def test_model_load_error_is_a_call_me_maybe_error() -> None:
     """ModelLoadError shares the program's base error class."""
     assert issubclass(ModelLoadError, CallMeMaybeError)
+
+
+# --- chat format --------------------------------------------------------
+
+
+def test_qwen_wrap_prompt(tmp_path: Path) -> None:
+    """The texts go into Qwen3's chat format, ending after <think>."""
+    adapter = QwenAdapter.from_sdk(StubSdk(tmp_path))
+    assert adapter.wrap_prompt("S", "U") == (
+        "<|im_start|>system\nS<|im_end|>\n"
+        "<|im_start|>user\nU<|im_end|>\n"
+        "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    )
+
+
+def test_qwen_wrap_prompt_keeps_text_unchanged(tmp_path: Path) -> None:
+    """Quotes, newlines, non-ASCII and braces are inserted as they are."""
+    adapter = QwenAdapter.from_sdk(StubSdk(tmp_path))
+    system = 'Say "hi"\nthen {user}'
+    user = "Grüß {system} dich"
+    wrapped = adapter.wrap_prompt(system, user)
+    assert f"system\n{system}<|im_end|>" in wrapped
+    assert f"user\n{user}<|im_end|>" in wrapped
+
+
+def test_fake_wrap_prompt() -> None:
+    """The fake model joins the texts with newlines."""
+    assert make_fake([]).wrap_prompt("S", "U") == "S\nU\n"

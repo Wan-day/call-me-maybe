@@ -12,6 +12,16 @@ from src.vocab import Vocab
 DEFAULT_MODEL = "Qwen/Qwen3-0.6B"
 EOS_TOKEN = "<|im_end|>"
 
+# Qwen3's chat template (tokenizer_config.json) for one system and one
+# user message, with thinking turned off: the empty <think> block makes
+# the model answer directly. The public SDK cannot read the template, so
+# it is written out here.
+CHAT_TEMPLATE = (
+    "<|im_start|>system\n{system}<|im_end|>\n"
+    "<|im_start|>user\n{user}<|im_end|>\n"
+    "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+)
+
 
 class QwenAdapter(Model):
     """Wraps ``llm_sdk.Small_LLM_Model`` behind the ``Model`` interface.
@@ -130,3 +140,19 @@ class QwenAdapter(Model):
                 f"model '{self.model_name}' failed: {error}"
             ) from None
         return ids
+
+    def wrap_prompt(self, system: str, user: str) -> str:
+        """Put the texts into Qwen3's chat format, thinking turned off.
+
+        The texts are inserted unchanged. A text that itself contains
+        ``<|im_end|>`` would be encoded as the real special token; this
+        is accepted as too unlikely to handle.
+
+        Args:
+            system: Instructions and the function list.
+            user: The user's request.
+
+        Returns:
+            The full prompt, ending right after the empty think block.
+        """
+        return CHAT_TEMPLATE.format(system=system, user=user)

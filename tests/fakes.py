@@ -87,3 +87,15 @@ class FakeModel(Model):
             ids.append(token_id)
             data = data[length:]
         return ids
+
+    def wrap_prompt(self, system: str, user: str) -> str:
+        """Join the texts with newlines; tests do not need a real format.
+
+        Args:
+            system: Instructions and the function list.
+            user: The user's request.
+
+        Returns:
+            ``system + "\\n" + user + "\\n"``.
+        """
+        return system + "\n" + user + "\n"
