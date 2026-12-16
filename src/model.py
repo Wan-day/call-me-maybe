@@ -55,3 +55,18 @@ class Model(BaseModel):
             ModelLoadError: If the model fails.
         """
         raise NotImplementedError
+
+    def wrap_prompt(self, system: str, user: str) -> str:
+        """Put the texts into this model's chat format.
+
+        The result ends exactly where the model's answer starts, so the
+        decoder can begin generating the JSON call right after it.
+
+        Args:
+            system: Instructions and the function list.
+            user: The user's request.
+
+        Returns:
+            The full prompt text, ready for ``encode``.
+        """
+        raise NotImplementedError
