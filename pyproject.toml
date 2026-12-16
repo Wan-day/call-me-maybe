@@ -31,6 +31,9 @@ exclude = ["^llm_sdk/", "^\\.venv/"]
 [[tool.mypy.overrides]]
 module = ["llm_sdk", "llm_sdk.*"]
 ignore_errors = true
+# Treat the SDK as untyped (Any). mypy would otherwise pick the outer
+# llm_sdk/ folder as a namespace package instead of the real package.
+follow_imports = "skip"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

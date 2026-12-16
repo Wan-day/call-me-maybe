@@ -24,3 +24,13 @@ class VocabError(CallMeMaybeError):
     byte-level map, or a missing EOS token. The message is meant to be
     shown to the user as is.
     """
+
+
+class ModelLoadError(CallMeMaybeError):
+    """The language model failed to load or failed while running.
+
+    Covers both cases: creating the model (no network, unknown model
+    name, not enough memory, ...) and a later call to it (encoding text
+    or computing logits). The message names the model and the cause and
+    is meant to be shown to the user as is.
+    """
